@@ -4,6 +4,7 @@ import { VtuagentService } from './vtuagent.service.js';
 import { MongooseModule } from '@nestjs/mongoose';
 import { TopUp, TopUpSchema } from './schema/vtuagent.schema.js';
 import { PinModule } from '../pin/pin.module.js';
+import { WalletModule } from '../wallet/wallet.module.js';
 
 @Module({
   imports: [
@@ -15,6 +16,7 @@ import { PinModule } from '../pin/pin.module.js';
     ]),
 
     PinModule,
+
   ],
 
   controllers: [VtuagentController],
@@ -22,4 +24,4 @@ import { PinModule } from '../pin/pin.module.js';
 })
 
 
-export class VtuagentModule { }
+export class VtuagentModule { };

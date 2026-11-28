@@ -10,9 +10,9 @@ export class Wallet {
     @Prop({
         required: true,
         unique: true,
-        default: 'platform',
+        default: 'Wallet',
     })
-    walletType: string;
+    wallet: string;
 
     @Prop({
         type: Number,
@@ -41,12 +41,6 @@ export class Wallet {
         min: 0,
     })
     totalFunded: number;
-
-    @Prop({
-        default: 'NGN',
-        enum: ['NGN'],
-    })
-    currency: string;
 }
 
 export const WalletSchema = SchemaFactory.createForClass(Wallet);

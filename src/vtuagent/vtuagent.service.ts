@@ -3,16 +3,21 @@ import {
     Injectable,
     BadRequestException,
     Inject,
-    NotFoundException
+    NotFoundException,
 } from '@nestjs/common';
 
 import { InjectModel } from '@nestjs/mongoose';
 import { Model, Types } from 'mongoose';
 
-import { TopUp, PurchaseType } from './schema/vtuagent.schema.js';
+import {
+    TopUp,
+    PurchaseType,
+} from './schema/vtuagent.schema.js';
+
 import { CreateVtuAgentDto } from './dto/create-vtuagent.dto.js';
 
 import { PinService } from '../pin/pin.service.js';
+import { WalletService } from '../wallet/wallet.service.js';
 
 @Injectable()
 export class VtuagentService {
@@ -22,6 +27,8 @@ export class VtuagentService {
 
         @Inject(PinService)
         private readonly pinService: PinService,
+
+        private readonly walletService: WalletService,
     ) { }
 
     async processTopUp(
@@ -39,48 +46,64 @@ export class VtuagentService {
             pin,
         } = createVtuAgentDto;
 
-
         await this.pinService.verify(userId, pin);
 
-        switch (type) {
-            case PurchaseType.AIRTIME: {
-                const vendorAirtime = await this.topUpModel.create({
-                    network,
-                    type,
-                    phone,
-                    price,
-                    amount,
-                    userId
+        
+        if (
+            type !== PurchaseType.AIRTIME &&
+            type !== PurchaseType.DATA
+        ) {
+            throw new BadRequestException('Invalid purchase type');
+        }
+
+        // 3. Calculate 30% profit
+        if (!Number.isFinite(price) || price <= 0) {
+            throw new BadRequestException('Invalid purchase price');
+        }
+
+        const profit = Math.round(price * 0.30 * 100) / 100;
+
+        const sellingPrice = price + profit;
+
+        
+        await this.walletService.debitWallet(price);
+
+        let purchase: any;
+
+        try {
+            const purchaseData = {
+                network,
+                type,
+                phone,
+                price,
+                profit,
+                sellingPrice,
+                userId,
+                ...(type === PurchaseType.AIRTIME
+                    ? { amount }
+                    : { category, dataValue }),
+            };
+
+            purchase = await this.topUpModel.create(purchaseData);
+
+            await this.walletService.addProfit(profit);
+
+            return {
+                message: 'Purchase recorded successfully',
+                purchase,
+            };
+
+        } catch (error) {
+            
+            if (purchase) {
+                await this.topUpModel.deleteOne({
+                    _id: purchase._id,
                 });
-
-                console.log(vendorAirtime);
-
-                return {
-                    message: 'Airtime purchase recorded successfully',
-                    vendorAirtime,
-                };
             }
 
+            await this.walletService.refundWallet(price);
 
-            case PurchaseType.DATA: {
-                const vendorData = await this.topUpModel.create({
-                    network,
-                    type,
-                    phone,
-                    category,
-                    dataValue,
-                    price,
-                    userId
-                });
-
-                return {
-                    message: 'Data purchase recorded successfully',
-                    vendorData,
-                };
-            }
-
-            default:
-                throw new BadRequestException('Invalid purchase type');
+            throw error;
         }
     }
 
@@ -88,7 +111,6 @@ export class VtuagentService {
         const topUps = await this.topUpModel
             .find({ userId })
             .sort({ createdAt: -1 });
-
 
         return {
             message: 'User airtime and data retrieved successfully',

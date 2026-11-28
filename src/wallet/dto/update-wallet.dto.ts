@@ -1,4 +1,13 @@
-import { PartialType } from '@nestjs/mapped-types';
-import { CreateWalletDto } from './create-wallet.dto.js';
+// import { PartialType } from '@nestjs/mapped-types';
+// import { CreateWalletDto } from './create-wallet.dto.js';
 
-export class UpdateWalletDto extends PartialType(CreateWalletDto) {};
+// export class UpdateWalletDto extends PartialType(CreateWalletDto) {};
+
+
+import { IsNumber, IsPositive } from 'class-validator';
+
+export class UpdateWalletDto {
+    @IsNumber()
+    @IsPositive()
+    amount: number;
+}

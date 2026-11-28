@@ -73,6 +73,20 @@ export class TopUp {
         index: true,
     })
     userId: Types.ObjectId;
+
+    @Prop({
+        type: Number,
+        required: true,
+        min: 0,
+    })
+    profit: number;
+
+    @Prop({
+        type: Number,
+        required: true,
+        min: 0,
+    })
+    sellingPrice: number;
 }
 
 export const TopUpSchema =

@@ -1,19 +1,24 @@
 
 import {
-    IsOptional,
-    IsString,
-    IsIn,
+    IsNumber,
+    IsNotEmpty,
 } from 'class-validator';
 
+
 export class CreateWalletDto {
+    @IsNotEmpty()
+    @IsNumber()
+    balance: number
 
-    @IsOptional()
-    @IsString()
-    @IsIn(['platform'])
-    walletType?: string;
+    @IsNotEmpty()
+    @IsNumber()
+    expenses: number
 
-    @IsOptional()
-    @IsString()
-    @IsIn(['NGN'])
-    currency?: string;
+    @IsNotEmpty()
+    @IsNumber()
+    profit: number
+
+    @IsNotEmpty()
+    @IsNumber()
+    totalFunded: number
 }
