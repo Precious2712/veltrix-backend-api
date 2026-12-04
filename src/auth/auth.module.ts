@@ -18,7 +18,7 @@ import { UsersModule } from '../users/users.module.js';
 
     providers: [
         AuthService,
-        SessionAuth,
+        // SessionAuth,
     ],
 
     exports: [

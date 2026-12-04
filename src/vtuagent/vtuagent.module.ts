@@ -17,6 +17,7 @@ import { WalletModule } from '../wallet/wallet.module.js';
 
     PinModule,
 
+    WalletModule
   ],
 
   controllers: [VtuagentController],

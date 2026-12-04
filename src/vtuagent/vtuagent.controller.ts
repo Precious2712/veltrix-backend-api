@@ -18,7 +18,6 @@ export class VtuagentController {
         private readonly vtuAgentService: VtuagentService
     ) { };
 
-    // @Public()
     @Post('purchase')
     async airtimePurchase(
         @Body() createVtuAgentDto: CreateVtuAgentDto,

@@ -1,20 +1,38 @@
+
 import {
     Controller,
-    Post
+    Post,
+    Body,
 } from '@nestjs/common';
+
 import { AdminService } from './admin.service.js';
 import { CreateAdminDto } from './dto/create-admin.dto.js';
+import { Public } from '@nestjs/authentication';
 
 @Controller('admin')
 export class AdminController {
     constructor(
-        private readonly adminService: AdminService
+        private readonly adminService: AdminService,
     ) { }
 
-    @Post('create')
-    async createAdmin(createAdminDto: CreateAdminDto) {
+    @Public()
+    @Post('signup')
+    async createAdmin(
+        @Body() createAdminDto: CreateAdminDto,
+    ) {
         return this.adminService.registerAdmin(
-            createAdminDto
-        )
+            createAdminDto,
+        );
     }
-};
+
+
+    @Public()
+    @Post('login')
+    async loginAdmin(
+        @Body() createAdminDto: CreateAdminDto,
+    ) {
+        return this.adminService.loginAdmin(
+            createAdminDto,
+        );
+    }
+}

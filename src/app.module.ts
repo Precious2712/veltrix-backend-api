@@ -33,10 +33,10 @@ import { PinModule } from './pin/pin.module.js';
       imports: [ConfigModule],
       inject: [ConfigService],
       useFactory: (configService: ConfigService) => ({
-        session: {
-          absoluteTtl: '14d',
-          idleTtl: '3d',
-        },
+        // session: {
+        //   absoluteTtl: '14d',
+        //   idleTtl: '3d',
+        // },
 
         accessToken: {
           key: configService.getOrThrow<string>('JWT_SECRET'),

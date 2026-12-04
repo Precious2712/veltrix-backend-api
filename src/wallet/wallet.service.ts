@@ -3,21 +3,38 @@ import {
     BadRequestException,
     Injectable,
     NotFoundException,
+    OnModuleInit,
 } from '@nestjs/common';
 
 import { InjectModel } from '@nestjs/mongoose';
-import { Model } from 'mongoose';
+import { Model, Types } from 'mongoose';
 
 import { Wallet } from './schema/wallet-schema.js';
 import { UpdateWalletDto } from './dto/update-wallet.dto.js';
 
 @Injectable()
-export class WalletService {
+export class WalletService implements OnModuleInit {
     constructor(
         @InjectModel(Wallet.name)
         private readonly walletModel: Model<Wallet>,
     ) { }
 
+
+    async onModuleInit() {
+        await this.walletModel.updateOne(
+            { wallet: 'Wallet' },
+            {
+                $setOnInsert: {
+                    wallet: 'Wallet',
+                    balance: 0,
+                    expenses: 0,
+                    profit: 0,
+                    totalFunded: 0,
+                },
+            },
+            { upsert: true },
+        );
+    }
 
 
     async debitWallet(amount: number) {
@@ -36,7 +53,7 @@ export class WalletService {
                     expenses: amount,
                 },
             },
-            { new: true },
+            { returnDocument: 'after' },
         );
 
         if (!wallet) {
@@ -58,6 +75,10 @@ export class WalletService {
 
 
     async refundWallet(amount: number) {
+        if (!Number.isFinite(amount) || amount <= 0) {
+            throw new BadRequestException('Invalid refund amount');
+        }
+
         const wallet = await this.walletModel.findOneAndUpdate(
             { wallet: 'Wallet' },
             {
@@ -66,7 +87,7 @@ export class WalletService {
                     expenses: -amount,
                 },
             },
-            { new: true },
+            { returnDocument: 'after' },
         );
 
         if (!wallet) {
@@ -89,7 +110,7 @@ export class WalletService {
                     profit: amount,
                 },
             },
-            { new: true },
+            { returnDocument: 'after' },
         );
 
         if (!wallet) {
@@ -115,7 +136,7 @@ export class WalletService {
                     totalFunded: amount,
                 },
             },
-            { new: true },
+            { returnDocument: 'after' },
         );
 
         if (!wallet) {
@@ -125,6 +146,22 @@ export class WalletService {
         return {
             message: 'Merchant wallet funded successfully',
             wallet,
+        };
+    }
+
+
+    async getWalletBalance() {
+        const walletDoc = await this.walletModel.findOne({
+            wallet: 'Wallet',
+        });
+
+        if (!walletDoc) {
+            throw new NotFoundException('No wallet found');
+        }
+
+        return {
+            message: 'Wallet retrieved successfully',
+            wallet: walletDoc,
         };
     }
 }
