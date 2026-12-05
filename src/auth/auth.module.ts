@@ -1,15 +1,28 @@
 
 import { Module } from '@nestjs/common';
+import { MongooseModule } from '@nestjs/mongoose';
 
 import { AuthController } from './auth.controller.js';
 import { AuthService } from './auth.service.js';
-import { SessionAuth } from './session-auth.js';
-
 import { UsersModule } from '../users/users.module.js';
+
+import {
+    RefreshToken,
+    RefreshTokenSchema,
+} from './schema/refresh-token.schema.js';
+
+import { RefreshTokenStoreService } from './refresh-token.store.js';
 
 @Module({
     imports: [
         UsersModule,
+
+        MongooseModule.forFeature([
+            {
+                name: RefreshToken.name,
+                schema: RefreshTokenSchema,
+            },
+        ]),
     ],
 
     controllers: [
@@ -18,12 +31,13 @@ import { UsersModule } from '../users/users.module.js';
 
     providers: [
         AuthService,
-        // SessionAuth,
+        RefreshTokenStoreService,
     ],
 
     exports: [
         AuthService,
     ],
 })
+
 
 export class AuthModule { }
